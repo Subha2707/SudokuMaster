@@ -32,6 +32,41 @@ function App(){
     setGameOver
   } = useTimer();
 
+  /* ================= LOAD GAME FROM LOCAL STORAGE ================= */
+
+  useEffect(()=>{
+    const savedGame = localStorage.getItem("sudoku-game");
+
+    if(savedGame){
+      const data = JSON.parse(savedGame);
+
+      setBoard(data.board || []);
+      setSolution(data.solution || []);
+      setMistakes(data.mistakes || 0);
+      setTime(data.time || 0);
+      setDifficulty(data.difficulty || 40);
+      setGameStarted(true);
+      setGameOver(data.gameOver || false);
+    }
+  },[setGameOver, setGameStarted, setTime]);
+
+  /* ================= SAVE GAME ================= */
+
+  useEffect(()=>{
+    if(board.length > 0){
+      localStorage.setItem("sudoku-game", JSON.stringify({
+        board,
+        solution,
+        mistakes,
+        time,
+        difficulty,
+        gameOver
+      }));
+    }
+  },[board, mistakes, time, difficulty, gameOver]);
+
+  /* ================= GENERATE ================= */
+
   const generatePuzzle = async ()=>{
 
     const res = await axios.get(
@@ -47,9 +82,12 @@ function App(){
     setMistakes(0);
     setHintUsed(false);
     setHistory([]);
-    // eslint-disable-next-line no-undef
-    setIsSolved(false);
+    setScore(0);
+
+    localStorage.removeItem("sudoku-game"); // reset old game
   };
+
+  /* ================= SOLVED CHECK ================= */
 
   const isSolved = () => {
 
@@ -66,17 +104,17 @@ function App(){
     return true;
   };
 
+  /* ================= INSERT ================= */
+
   const insertNumber = (num)=>{
 
-    setActiveNumber(num);   // 🔥 IMPORTANT (for highlight)
+    setActiveNumber(num);
 
     if(!selectedCell || gameOver) return;
 
     const newBoard = [...board];
-
     newBoard[selectedCell.row][selectedCell.col] = num;
 
-    // ❗ check mistake
     if(num !== solution[selectedCell.row][selectedCell.col]){
       setMistakes(prev=>{
         const m = prev + 1;
@@ -88,40 +126,44 @@ function App(){
     setBoard(newBoard);
   };
 
-  const selectDifficulty = (value)=>{
-    setDifficulty(value);
-    setShowDropdown(false);
-  };
+  /* ================= SCORE ================= */
 
   const calculateScore = ()=>{
 
     const base = 1000;
-
     const timePenalty = time * 2;
     const mistakePenalty = mistakes * 50;
-
     const difficultyBonus = parseInt(difficulty) * 5;
 
-    const finalScore =
-      base + difficultyBonus - timePenalty - mistakePenalty;
-
-    return Math.max(finalScore,0);
+    return Math.max(
+      base + difficultyBonus - timePenalty - mistakePenalty,
+      0
+    );
   };
+
+  /* ================= GAME END LOGIC ================= */
 
   useEffect(()=>{
 
     if(isSolved()){
       setGameOver(true);
-      
+
       if(score === 0){
-        const finalScore = calculateScore();
-        
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setScore(finalScore);
+        setScore(calculateScore());
       }
     }
 
-  }, [board]); 
+  }, [board]);
+
+  /* ================= 15 MIN TIMER LIMIT ================= */
+
+  useEffect(()=>{
+    if(time >= 900){ // 15 minutes = 900 sec
+      setGameOver(true);
+    }
+  },[time]);
+
+  /* ================= UI ================= */
 
   return(
 
@@ -153,13 +195,11 @@ function App(){
 
           {showDropdown && (
             <div className="dropdown-menu">
-
-              <div onClick={()=>selectDifficulty(25)} className="easy">🟢 Easy</div>
-              <div onClick={()=>selectDifficulty(35)} className="medium">🟡 Medium</div>
-              <div onClick={()=>selectDifficulty(45)} className="hard">🔴 Hard</div>
-              <div onClick={()=>selectDifficulty(55)} className="expert">🔥 Expert</div>
-              <div onClick={()=>selectDifficulty(60)} className="extreme">💀 Extreme</div>
-
+              <div onClick={()=>setDifficulty(25)}>🟢 Easy</div>
+              <div onClick={()=>setDifficulty(35)}>🟡 Medium</div>
+              <div onClick={()=>setDifficulty(45)}>🔴 Hard</div>
+              <div onClick={()=>setDifficulty(55)}>🔥 Expert</div>
+              <div onClick={()=>setDifficulty(60)}>💀 Extreme</div>
             </div>
           )}
 
@@ -188,7 +228,6 @@ function App(){
       </div>
 
       {board.length > 0 && (
-
         <div className="board-wrapper">
           <SudokuBoard
             board={board}
@@ -206,36 +245,25 @@ function App(){
             activeNumber={activeNumber}
           />
         </div>
-
       )}
 
       <div className="keypad">
-
         {[1,2,3,4,5,6,7,8,9].map(num=>(
-          <button key={num}
-            onClick={()=>insertNumber(num)}
-          >
+          <button key={num} onClick={()=>insertNumber(num)}>
             {num}
           </button>
         ))}
-
       </div>
 
       {gameOver && mistakes >= maxMistakes && (
-        <h2 className="game-over">
-          ❌ Game Over! Too many mistakes.
-        </h2>
+        <h2 className="game-over">❌ Game Over! Too many mistakes.</h2>
       )}
 
       {isSolved() && (
         <>
-          <h2 className="win">
-            🎉 Congratulations! Puzzle Solved
-          </h2>
-
+          <h2 className="win">🎉 Congratulations! Puzzle Solved</h2>
           <h2>🏆 Score: {score}</h2>        
         </>
-        
       )}
 
     </div>
