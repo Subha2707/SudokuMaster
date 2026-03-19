@@ -1,0 +1,338 @@
+/* ===== GLOBAL ===== */
+
+body{
+  margin:0;
+  padding:0;
+  font-family:'Poppins',sans-serif;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+
+  min-height:100vh;
+
+  display:grid;                 
+  place-items:center;        
+
+  overflow-x:hidden;
+}
+
+
+/* ===== MAIN CONTAINER ===== */
+
+.app-container{
+  text-align:center;
+  padding:30px;
+  background:rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+  border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+
+  max-width:95vw;           
+  width:fit-content;
+
+  margin:auto;
+}
+
+.board-wrapper{
+  width:100%;
+  display:flex;
+  justify-content:center;   
+}
+
+/* ===== TITLE ===== */
+
+h1{
+  font-size:3rem;
+  margin-bottom:20px;
+  text-shadow:0 0 10px rgba(255,255,255,0.3);
+}
+
+h2{
+  font-size:1.6rem;
+}
+
+h3{
+  font-size:1.2rem;
+}
+
+
+/* ===== CONTROLS ===== */
+
+.controls{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+
+/* ===== BUTTONS ===== */
+
+button{
+  padding:12px 22px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(45deg,#ff7b00,#ffb347);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+  font-size: 1rem;
+}
+
+button:hover{
+  transform:scale(1.08);
+  box-shadow:0 0 15px #ff9d00;
+}
+
+
+/* ===== GLASS DROPDOWN ===== */  
+
+.dropdown{
+  position:relative;
+  z-index:100;
+}
+
+.dropdown-selected{
+  min-width:150px;
+  padding:10px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.2);
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.dropdown-menu{
+  position:absolute;
+  top:110%;
+  left:0;
+  width:100%;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(15px);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  z-index:999;
+  
+}
+
+
+.dropdown-menu div{
+  padding:12px;
+  cursor:pointer;
+  
+}
+
+.dropdown-menu div:hover{
+  background: #eee;
+}
+
+
+/* ===== LEVEL COLORS ===== */
+
+.easy{ color:#00c583; }
+.medium{ color:#ffd600; }
+.hard{ color:#ff3d00; }
+.expert{ color:#ff6d00; }
+.extreme{ color:#d50000; }
+
+
+/* ===== GRID ===== */
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(9,50px);
+  grid-template-rows:repeat(9,50px);
+
+  margin-top:20px;  
+
+  border:4px solid white;
+}
+
+
+/* ===== CELLS ===== */
+
+.grid input{
+  width:50px;
+  height:50px;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  border:1px solid rgba(255,255,255,0.3);
+  background:rgba(255,255,255,0.08);
+  color:white;
+  box-sizing: border-box;
+}
+
+.grid input:hover{
+  box-shadow:0 0 8px #00c6ff;
+}
+
+
+/* ===== BOX BORDERS ===== */
+
+.grid input:nth-child(3n){
+  border-right:3px solid white;
+}
+
+.grid input:nth-child(9n){
+  border-right:none;
+}
+
+.grid input:nth-child(n+19):nth-child(-n+27),
+.grid input:nth-child(n+46):nth-child(-n+54){
+  border-bottom:3px solid white;
+}
+
+
+/* ===== STATES ===== */
+
+.selected {
+  background:#00c6ff;
+  outline: 2px solid #00c6ff;
+  outline-offset: -2px; 
+}
+
+.highlight{ 
+  background: rgba(30, 144, 255, 0.2);
+ }
+
+.same-number{
+  background:rgba(0, 198, 255, 0.6) !important;
+  box-shadow:0 0 10px #00c6ff, inset 0 0 5px #00c6ff;
+  
+  outline: 2px solid #00c6ff;
+  outline-offset: -2px;
+}
+.wrong{ 
+  background:#ff4d4d !important;
+}
+
+.duplicate{
+  background:#ff0000 !important;
+  box-shadow:0 0 10px red;
+}
+
+
+/* ===== KEYPAD ===== */
+
+.keypad{
+  display:grid;
+  grid-template-columns:repeat(3,60px);
+  gap:10px;
+  justify-content:center;
+  margin-top:20px;
+}
+
+.keypad button{
+  height:60px;
+  width:60px;
+  font-size:20px;
+}
+
+/* ===== LIGHT MODE FINAL CLEAN ===== */
+
+.light{
+  background:#f4f6f8;
+  color:#111;
+}
+
+.light .app-container{
+  background:white;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+/* DROPDOWN */
+.light .dropdown-selected{
+  background:#e0e0e0;
+  color:#111;
+  border:1px solid #ccc;
+}
+
+.light .dropdown-menu{
+  background:#2f2f2f;
+  color:white;
+}
+
+.light .dropdown-menu div:hover{
+  background:#444;
+}
+
+/* GRID */
+.light .grid{
+  border:3px solid #222;
+}
+
+/* CELLS */
+.light .grid input{
+  background:white;
+  color:#111;
+  border:1px solid #ccc;
+}
+
+/* CORRECT 3x3 BOX LINES */
+.light .grid input:nth-child(3n){
+  border-right:3px solid #222;
+}
+
+.light .grid input:nth-child(9n){
+  border-right:none;
+}
+
+.light .grid input:nth-child(n+19):nth-child(-n+27),
+.light .grid input:nth-child(n+46):nth-child(-n+54){
+  border-bottom:3px solid #222;
+}
+
+/* STATES */
+.light .highlight{
+  background:#dbeeff;
+}
+
+.light .same-number{
+  background:#c7f0ff !important;
+  outline: 2px solid #2196f3;
+  outline-offset: -2px;
+  box-shadow:none;
+}
+
+.light .selected{
+  background:#2196f3;
+  color:white;
+  outline: 2px solid #1976d2;
+  outline-offset: -2px;
+}
+
+.light .wrong{
+  background:#ff4d4d !important;
+  color:white;
+}
+
+.light .duplicate{
+  background:#ff0000 !important;
+  color:white;
+}
+
+/* ===== MOBILE ===== */
+
+@media(max-width:600px){
+
+  .grid{
+    grid-template-columns:repeat(9,35px);
+    grid-template-rows:repeat(9,35px);
+  }
+
+  .grid input{
+    width:35px;
+    height:35px;
+    font-size:16px;
+  }
+
+}
+
+/* 🔥 PRIORITY FIX */
+.cell.same-number{
+  z-index:2;
+}
